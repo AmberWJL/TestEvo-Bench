@@ -15,7 +15,7 @@
     ["MutOnPass", "Share of Universal Mutator mutants of the changed methods (up to ten per method) that the test kills, averaged like CovOnPass over the tasks the configuration solves."],
     ["Overall", "Per-task score: (1 + CovOnPass + MutOnPass) / 3 for a fully successful task, otherwise its graded progress (0 no compile, 1/3 compiles but fails, 2/3 passes but misses the criterion)."],
     ["#", "Rank by Overall, then Success. Every column header sorts the rows (click again to reverse); the rank stays the Overall rank."],
-    ["Tasks", "Lite tasks in the selected window for this track. Each run is limited to 1 hour and US$3 per task; mini-SWE-agent runs also stop after 250 steps."],
+    ["Run limits", "Each run is limited to 1 hour and US$3 per task; mini-SWE-agent runs also stop after 250 steps."],
     ["Developer tests", "The developer's own tests from the commit, scored the same way. They meet the track criterion on every Lite task, so their Success is 100%. Shown for reference and not ranked."],
   ];
 
@@ -113,12 +113,11 @@
         <td>${cell(m, "s", ref)}</td>
         <td>${cell(m, "c", ref)}</td>
         <td>${cell(m, "m", ref)}</td>
-        <td>${cell(m, "o", ref)}</td>
-        <td>${m.n}</td>`;
+        <td>${cell(m, "o", ref)}</td>`;
       tbody.appendChild(tr);
     });
     if (rows.length === 0 || rows.every(r => r.m.n === 0)) {
-      tbody.innerHTML = `<tr><td colspan="8" class="empty">No Lite tasks in the selected window.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="empty">No Lite tasks in the selected window.</td></tr>`;
     }
 
     const note = $("lb-window-note");
@@ -135,7 +134,7 @@
   // ties fall back to the Overall rank.
   function sortRows(rows) {
     const k = state.sortKey, dir = state.sortDir === "asc" ? 1 : -1;
-    const val = (r) => TEXT_KEYS.has(k) ? r.e[k] : k === "rank" ? r.rank : k === "n" ? r.m.n : r.m[k];
+    const val = (r) => TEXT_KEYS.has(k) ? r.e[k] : k === "rank" ? r.rank : r.m[k];
     rows.sort((a, b) => {
       const va = val(a), vb = val(b);
       if (va == null || vb == null) return (va == null) - (vb == null) || (a.rank ?? 1e9) - (b.rank ?? 1e9);
@@ -210,7 +209,7 @@
     } catch (err) {
       console.error(err);
       $("leaderboard-tbody").innerHTML =
-        `<tr><td colspan="8" class="empty">Failed to load leaderboard: ${escapeHtml(err.message)}</td></tr>`;
+        `<tr><td colspan="7" class="empty">Failed to load leaderboard: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
