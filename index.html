@@ -359,7 +359,7 @@
 
     <div class="lb-detail" id="leaderboard-mixed">
       <h2>Mixed-goal mode</h2>
-      <p class="ld-intro">In the table above, the prompt names the target tests and the type of change. In mixed-goal mode it names neither: the agent gets the code change and must find which tests to add, repair or strengthen. Tasks are the same Lite tasks, one per test class, and are scored the same way. Pick a track below to see its results. The table also follows the commit-date window above.</p>
+      <p class="ld-intro">In the table above, the prompt names the target tests and the type of change. In mixed-goal mode it names neither: the agent gets the code change and must find which tests to add, repair or strengthen. Tasks are the same Lite tasks, one per test class, and are scored the same way. On the generation track, the agent's tests do not correspond one-to-one to the developer's, so CovOnPass and MutOnPass are measured for all tests it adds to the test class taken together. Pick a track below to see its results. The table also follows the commit-date window above.</p>
       <div class="lb-tabs" data-table="mixed-table" role="group" aria-label="Track, mixed-goal mode">
         <button class="lb-tab active" data-track="all">All tracks</button>
         <button class="lb-tab" data-track="update">Test update</button>
