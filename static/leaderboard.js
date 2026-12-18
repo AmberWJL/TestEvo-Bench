@@ -20,15 +20,15 @@
     ["Developer tests", "The developer's own tests from the commit, scored the same way. They meet the track criterion on every Lite task, so their Success is 100%. Shown for reference and not ranked."],
   ];
 
-  // Two tables share the track tabs and the time window: the paper's setting, where
-  // the prompt names the target tests, and mixed-goal mode, where it names nothing.
+  // Two tables share the time window: the paper's setting, where the prompt names the
+  // target tests, and mixed-goal mode, where it names nothing. Each has its own row of
+  // track tabs (.lb-tabs[data-table]).
   const TABLES = [
     { table: "leaderboard-table", tbody: "leaderboard-tbody", note: "lb-window-note",
-      data: null, sortKey: "o", sortDir: "desc" },
+      data: null, track: "all", sortKey: "o", sortDir: "desc" },
     { table: "mixed-table", tbody: "mixed-tbody", note: "mixed-window-note",
-      data: null, sortKey: "o", sortDir: "desc", mixed: true },
+      data: null, track: "all", sortKey: "o", sortDir: "desc", mixed: true },
   ];
-  const state = { currentTrack: "all" };
   const TEXT_KEYS = new Set(["agent", "model"]);
   const ASC_FIRST = new Set(["agent", "model", "rank"]); // first click sorts ascending
 
@@ -85,7 +85,7 @@
     if (!T.data) return;
     const tbody = $(T.tbody);
     if (!tbody) return;
-    const track = state.currentTrack;
+    const track = T.track;
     const win = getWindow();
 
     const all = T.data.entries
@@ -194,13 +194,20 @@
   }
 
   function wireTabs() {
-    const tabs = document.querySelectorAll(".lb-tab");
-    tabs.forEach(tab => {
-      tab.addEventListener("click", () => {
-        tabs.forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-        state.currentTrack = tab.dataset.track;
-        renderAll();
+    document.querySelectorAll(".lb-tabs[data-table]").forEach(group => {
+      const T = TABLES.find(t => t.table === group.dataset.table);
+      if (!T) return;
+      const tabs = group.querySelectorAll(".lb-tab");
+      tabs.forEach(tab => {
+        tab.setAttribute("aria-pressed", String(tab.classList.contains("active")));
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => {
+            t.classList.toggle("active", t === tab);
+            t.setAttribute("aria-pressed", String(t === tab));
+          });
+          T.track = tab.dataset.track;
+          renderTable(T);
+        });
       });
     });
   }
