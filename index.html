@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TestEvo-Bench — an executable, live benchmark for test and code co-evolution</title>
   <meta name="description" content="TestEvo-Bench is an executable, live benchmark of test and code co-evolution mined from open-source Java projects: 3,020 tasks across test generation, test update and test refinement, scored by execution, coverage and mutation, with time filtering for contamination-aware evaluation.">
-  <link rel="stylesheet" href="static/style.css?v=202610021555">
+  <link rel="stylesheet" href="static/style.css?v=202612180215">
 </head>
 <body>
 
@@ -58,8 +58,8 @@
       cheaper evaluation. Beyond pass/fail, each test is scored by the coverage it
       reaches and the share of mutants it kills. On Lite, the six agent configurations
       we evaluated (mini-SWE-agent and Claude Code with four models) succeed on
-      98.3&ndash;99.1% of tasks and reach an overall score of 79.8&ndash;84.4%, on par
-      with the developers' own tests (81.8%). The leaderboard therefore ranks them by
+      98.3&ndash;99.1% of tasks and reach an overall score of 79.6&ndash;84.5%, on par
+      with the developers' own tests (82.1%). The leaderboard therefore ranks them by
       this overall score, which also counts coverage and mutation.
     </p>
 
@@ -255,6 +255,30 @@
     </div>
   </section>
 
+  <section id="change-types" class="container text-section">
+    <h2>Types of change</h2>
+    <p>
+      The three tracks describe what happens to the test. The production change behind a
+      task can be of several kinds. In a random sample of 100 Lite tasks, stratified by
+      track, about half add a feature, about a third change an interface, and one in
+      seven fixes a bug.
+    </p>
+    <div class="table-scroll">
+    <table class="leaderboard-table ct-table">
+      <thead>
+        <tr><th>Type of change</th><th>What the commit does</th><th>Generation</th><th>Update</th><th>Refinement</th><th>Tasks</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Feature addition</td><td>Adds new behavior, such as a new method or option</td><td>34</td><td>5</td><td>10</td><td>49</td></tr>
+        <tr><td>Interface change</td><td>Changes how existing code is called, such as a signature, a rename or a moved class</td><td>7</td><td>22</td><td>2</td><td>31</td></tr>
+        <tr><td>Bug fix</td><td>Corrects wrong behavior without changing the interface</td><td>9</td><td>4</td><td>1</td><td>14</td></tr>
+        <tr><td>Other</td><td>None of the above, such as internal restructuring</td><td>1</td><td>3</td><td>2</td><td>6</td></tr>
+        <tr class="lb-reference"><td>Total</td><td></td><td>51</td><td>34</td><td>15</td><td>100</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
   <section id="stats" class="container">
     <h2>Dataset overview</h2>
     <div class="stat-grid" id="stat-grid">
@@ -332,6 +356,60 @@
       <summary>Metric definitions</summary>
       <dl id="metric-defs-dl"></dl>
     </details>
+
+    <div class="lb-detail" id="leaderboard-mixed">
+      <h2>Mixed-goal mode</h2>
+      <p class="ld-intro">In the table above, the prompt names the target tests and the type of change. In mixed-goal mode it names neither: the agent gets the code change and must find which tests to add, repair or strengthen. Tasks are the same Lite tasks, one per test class, and are scored the same way. This table follows the track tabs and the commit-date window above.</p>
+      <p class="lb-window-note" id="mixed-window-note" style="display:none"></p>
+      <div class="table-scroll">
+      <table class="leaderboard-table" id="mixed-table">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="rank" tabindex="0">#<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="agent" tabindex="0">Agent<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="model" tabindex="0">Model<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="s" tabindex="0">Success<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="c" tabindex="0">CovOnPass<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="m" tabindex="0">MutOnPass<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="o" tabindex="0">Overall<span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="mixed-tbody">
+          <tr><td colspan="7" class="loading">Loading…</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="lb-detail" id="leaderboard-detail">
+      <h2>Coverage and mutation detail</h2>
+      <p class="ld-intro">The counts behind CovOnPass and MutOnPass in the first table (targets named), pooled over the whole Lite subset and all three tracks. Each row counts the targets where that configuration's test passes, with the developer's test scored on the same targets, so the totals differ between rows. These tables cover the full commit-date range and do not follow the slider above.</p>
+
+      <h3>Mutants killed</h3>
+      <div class="table-scroll">
+      <table class="leaderboard-table ld-table">
+        <thead><tr><th>Agent</th><th>Model</th><th>Mutants</th><th>Killed by developer test</th><th>Killed by agent test</th></tr></thead>
+        <tbody id="ld-mut-tbody"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody>
+      </table>
+      </div>
+
+      <h3>Lines covered</h3>
+      <div class="table-scroll">
+      <table class="leaderboard-table ld-table">
+        <thead><tr><th>Agent</th><th>Model</th><th>Lines</th><th>Covered by developer test</th><th>Covered by agent test</th></tr></thead>
+        <tbody id="ld-cov-tbody"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody>
+      </table>
+      </div>
+
+      <h3 id="refinement-original">Refinement: before and after</h3>
+      <p class="ld-intro">On the refinement track, the test already exists and passes on the new code. This table counts the mutants killed by that original test, on the same mutants as the developer's and the agent's refined versions.</p>
+      <div class="table-scroll">
+      <table class="leaderboard-table ld-table">
+        <thead><tr><th>Agent</th><th>Model</th><th>Mutants</th><th>Original test</th><th>Developer's refined</th><th>Agent's refined</th></tr></thead>
+        <tbody id="ld-ref-tbody"><tr><td colspan="6" class="loading">Loading…</td></tr></tbody>
+      </table>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -438,22 +516,38 @@
   const btns = document.querySelectorAll('.tab-btn');
   const panels = document.querySelectorAll('.tab-panel');
 
+  function show(target) {
+    btns.forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+    panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+  }
+
   btns.forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      btns.forEach(b => b.classList.remove('active'));
-      panels.forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      const panel = document.getElementById('panel-' + target);
-      if (panel) panel.classList.add('active');
+      show(btn.dataset.tab);
       // Scroll to top when switching tabs
       window.scrollTo({ top: 0 });
     });
   });
+
+  // Direct links: #leaderboard or #explorer open that tab; any other #id opens the
+  // tab that contains the element and scrolls to it (e.g. #leaderboard-detail).
+  function openFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    if (document.getElementById('panel-' + id)) { show(id); window.scrollTo({ top: 0 }); return; }
+    const el = document.getElementById(id);
+    const panel = el && el.closest('.tab-panel');
+    if (!panel) return;
+    show(panel.id.replace('panel-', ''));
+    el.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
 })();
 </script>
 <script src="static/explorer.js?v=202610021555"></script>
 <script src="static/tracks.js?v=202610021555"></script>
-<script src="static/leaderboard.js?v=202611031734"></script>
+<script src="static/leaderboard.js?v=202612180215"></script>
+<script src="static/detail.js?v=202612180215"></script>
 </body>
 </html>

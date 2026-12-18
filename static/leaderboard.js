@@ -7,6 +7,7 @@
 
 (function () {
   const DATA_LB = "data/leaderboard.json";
+  const DATA_MIXED = "data/leaderboard_mixed.json";
   const TRACK_SHORT = { update: "u", generation: "g", refinement: "r" };
 
   const METRIC_DEFS = [
@@ -19,7 +20,15 @@
     ["Developer tests", "The developer's own tests from the commit, scored the same way. They meet the track criterion on every Lite task, so their Success is 100%. Shown for reference and not ranked."],
   ];
 
-  const state = { data: null, currentTrack: "all", sortKey: "o", sortDir: "desc" };
+  // Two tables share the track tabs and the time window: the paper's setting, where
+  // the prompt names the target tests, and mixed-goal mode, where it names nothing.
+  const TABLES = [
+    { table: "leaderboard-table", tbody: "leaderboard-tbody", note: "lb-window-note",
+      data: null, sortKey: "o", sortDir: "desc" },
+    { table: "mixed-table", tbody: "mixed-tbody", note: "mixed-window-note",
+      data: null, sortKey: "o", sortDir: "desc", mixed: true },
+  ];
+  const state = { currentTrack: "all" };
   const TEXT_KEYS = new Set(["agent", "model"]);
   const ASC_FIRST = new Set(["agent", "model", "rank"]); // first click sorts ascending
 
@@ -70,13 +79,16 @@
     return v == null ? '<span class="metric-pending">—</span>' : v.toFixed(1) + "%";
   }
 
-  function renderTable() {
-    if (!state.data) return;
-    const tbody = $("leaderboard-tbody");
+  function renderAll() { TABLES.forEach(renderTable); }
+
+  function renderTable(T) {
+    if (!T.data) return;
+    const tbody = $(T.tbody);
+    if (!tbody) return;
     const track = state.currentTrack;
     const win = getWindow();
 
-    const all = state.data.entries
+    const all = T.data.entries
       .filter(e => track === "all" ? e.tracks.length === 3 : e.tracks.includes(track))
       .map(e => ({ e, m: computeMetrics(e.tasks, win, track) }));
     const rows = all.filter(r => !r.e.reference);
@@ -87,8 +99,8 @@
     const key = (r) => [r.m.o ?? -1, r.m.s ?? -1];
     rows.sort((a, b) => key(b)[0] - key(a)[0] || key(b)[1] - key(a)[1]);
     rows.forEach((r, i) => { r.rank = r.m.n ? i + 1 : null; });
-    sortRows(rows);
-    renderSortHeaders();
+    sortRows(T, rows);
+    renderSortHeaders(T);
 
     const round1 = (v) => v == null ? null : Math.round(v * 10) / 10;
     const best = {};
@@ -120,20 +132,20 @@
       tbody.innerHTML = `<tr><td colspan="7" class="empty">No Lite tasks in the selected window.</td></tr>`;
     }
 
-    const note = $("lb-window-note");
+    const note = $(T.note);
     if (note) {
       const n = Math.max(0, ...all.map(r => r.m.n));
       const scope = track === "all" ? "all three tracks" : `the ${track} track`;
       note.textContent = `${n.toLocaleString()} Lite tasks on ${scope} in the selected window. ` +
-        (track === "update" ? "TestUpdater and ReAccept were run on the update track only." : "");
+        (track === "update" && !T.mixed ? "TestUpdater and ReAccept were run on the update track only." : "");
       note.style.display = "";
     }
   }
 
   // Re-order rows by the selected column. Missing values go last in either direction;
   // ties fall back to the Overall rank.
-  function sortRows(rows) {
-    const k = state.sortKey, dir = state.sortDir === "asc" ? 1 : -1;
+  function sortRows(T, rows) {
+    const k = T.sortKey, dir = T.sortDir === "asc" ? 1 : -1;
     const val = (r) => TEXT_KEYS.has(k) ? r.e[k] : k === "rank" ? r.rank : r.m[k];
     rows.sort((a, b) => {
       const va = val(a), vb = val(b);
@@ -143,22 +155,22 @@
     });
   }
 
-  function renderSortHeaders() {
-    document.querySelectorAll("#leaderboard-table thead th.sortable").forEach(th => {
-      const active = th.dataset.sort === state.sortKey;
+  function renderSortHeaders(T) {
+    document.querySelectorAll(`#${T.table} thead th.sortable`).forEach(th => {
+      const active = th.dataset.sort === T.sortKey;
       th.classList.toggle("sort-active", active);
-      th.setAttribute("aria-sort", active ? (state.sortDir === "asc" ? "ascending" : "descending") : "none");
-      th.querySelector(".sort-arrow").textContent = active ? (state.sortDir === "asc" ? "↑" : "↓") : "";
+      th.setAttribute("aria-sort", active ? (T.sortDir === "asc" ? "ascending" : "descending") : "none");
+      th.querySelector(".sort-arrow").textContent = active ? (T.sortDir === "asc" ? "↑" : "↓") : "";
     });
   }
 
-  function wireSort() {
-    document.querySelectorAll("#leaderboard-table thead th.sortable").forEach(th => {
+  function wireSort(T) {
+    document.querySelectorAll(`#${T.table} thead th.sortable`).forEach(th => {
       const activate = () => {
         const k = th.dataset.sort;
-        if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
-        else { state.sortKey = k; state.sortDir = ASC_FIRST.has(k) ? "asc" : "desc"; }
-        renderTable();
+        if (T.sortKey === k) T.sortDir = T.sortDir === "asc" ? "desc" : "asc";
+        else { T.sortKey = k; T.sortDir = ASC_FIRST.has(k) ? "asc" : "desc"; }
+        renderTable(T);
       };
       th.addEventListener("click", activate);
       th.addEventListener("keydown", (ev) => {
@@ -188,29 +200,33 @@
         tabs.forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
         state.currentTrack = tab.dataset.track;
-        renderTable();
+        renderAll();
       });
     });
   }
 
   // explorer.js calls this when the slider moves
   window.TestEvoBench = window.TestEvoBench || {};
-  window.TestEvoBench.renderLeaderboard = renderTable;
+  window.TestEvoBench.renderLeaderboard = renderAll;
 
   async function init() {
     renderMetricDefs();
-    try {
-      const res = await fetch(DATA_LB, { cache: "no-cache" });
-      if (!res.ok) throw new Error(`Failed to load ${DATA_LB}: ${res.status}`);
-      state.data = await res.json();
-      wireTabs();
-      wireSort();
-      renderTable();
-    } catch (err) {
-      console.error(err);
-      $("leaderboard-tbody").innerHTML =
-        `<tr><td colspan="7" class="empty">Failed to load leaderboard: ${escapeHtml(err.message)}</td></tr>`;
-    }
+    wireTabs();
+    await Promise.all(TABLES.map(async (T, i) => {
+      const url = i === 0 ? DATA_LB : DATA_MIXED;
+      try {
+        const res = await fetch(url, { cache: "no-cache" });
+        if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
+        T.data = await res.json();
+        wireSort(T);
+        renderTable(T);
+      } catch (err) {
+        console.error(err);
+        const tb = $(T.tbody);
+        if (tb) tb.innerHTML =
+          `<tr><td colspan="7" class="empty">Failed to load leaderboard: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }));
   }
 
   if (document.readyState === "loading") {

@@ -1254,3 +1254,19 @@ tr.repo-row.open .caret { transform: rotate(45deg); }
 }
 .explorer-table th.col-num, .explorer-table td.col-num { width: 104px; }
 @media (max-width: 760px) { .explorer-table th.col-num, .explorer-table td.col-num { width: 64px; } }
+
+/* ===========================================================
+   LEADERBOARD DETAIL TABLES + TYPES OF CHANGE
+=========================================================== */
+.lb-detail { margin-top: 44px; scroll-margin-top: 70px; }
+.lb-detail h3 { font-family: var(--sans); font-size: 1rem; margin: 26px 0 10px; scroll-margin-top: 70px; }
+.ld-intro { font-size: 0.92rem; color: var(--ink-soft); max-width: 78ch; margin-bottom: 6px; }
+.leaderboard-table.ld-table td:nth-child(1),
+.leaderboard-table.ld-table td:nth-child(2) { font-family: var(--sans); }
+.ld-pct { color: var(--muted); }
+#change-types { scroll-margin-top: 70px; margin-top: 48px; margin-bottom: 48px; }
+.leaderboard-table.ct-table td { white-space: normal; font-family: var(--mono); }
+.leaderboard-table.ct-table td:nth-child(1) { font-family: var(--sans); font-weight: 600; white-space: nowrap; }
+.leaderboard-table.ct-table td:nth-child(2) { font-family: var(--sans); color: var(--ink-soft); }
+.leaderboard-table.ct-table tbody tr.lb-reference td:nth-child(2) { font-style: normal; }
+#mixed-window-note { margin: 10px 0 10px; }
